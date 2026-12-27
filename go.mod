@@ -1,4 +1,4 @@
-module github.com/QDung310/destiny-go-pkg
+module github.com/Destiny-Empire/destiny-go-pkg
 
 // Go 1.22 là mức tối thiểu — cả 8 project đều >= 1.24.
 //

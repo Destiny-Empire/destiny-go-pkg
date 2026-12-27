@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/QDung310/destiny-go-pkg/auth"
+	"github.com/Destiny-Empire/destiny-go-pkg/auth"
 )
 
 // T7.7 — pkg/auth KHÔNG được export hàm ký token.
