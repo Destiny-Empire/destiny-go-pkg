@@ -28,7 +28,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/QDung310/destiny-go-pkg/authverify"
+	"github.com/Destiny-Empire/destiny-go-pkg/authverify"
 )
 
 // Claims — payload token do Identity ký.

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/QDung310/destiny-go-pkg/auth"
+	"github.com/Destiny-Empire/destiny-go-pkg/auth"
 )
 
 func TestRevocationsParsesRFC3339(t *testing.T) {

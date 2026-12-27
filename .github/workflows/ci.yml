@@ -31,7 +31,7 @@ jobs:
       - name: Verify module path
         run: |
           ACTUAL=$(head -1 go.mod | awk '{print $2}')
-          EXPECTED="github.com/QDung310/destiny-go-pkg"
+          EXPECTED="github.com/Destiny-Empire/destiny-go-pkg"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
             echo "::error::go.mod khai module=$ACTUAL, can=$EXPECTED"
             exit 1
@@ -86,11 +86,11 @@ jobs:
       - name: go get tu tag
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          echo "verify github.com/QDung310/destiny-go-pkg@$TAG"
+          echo "verify github.com/Destiny-Empire/destiny-go-pkg@$TAG"
           mkdir -p /tmp/verify && cd /tmp/verify
           printf "module verify\n\ngo 1.22\n" > go.mod
           # GOPROXY=direct + GIT_TERMINAL_PROMPT=0: neu repo private thi FAIL,
           # dung nhu consumer that se gap.
           GOPROXY=direct GOSUMDB=off GIT_TERMINAL_PROMPT=0 \
-            go get "github.com/QDung310/destiny-go-pkg@$TAG"
+            go get "github.com/Destiny-Empire/destiny-go-pkg@$TAG"
           echo "::notice::module reachable: $TAG"
