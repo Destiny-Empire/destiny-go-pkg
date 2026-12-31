@@ -30,7 +30,7 @@ var (
 	// Nouns whose number is not a code. The compounds hide the "code"/"mã" inside them.
 	otherWord = wordList(`(?:ref|reference|order|booking|tracking|promo|promotion|discount|coupon|voucher|gift|zip|postal|area|country|product|transaction|invoice|tax|error|customer|ticket|pick-?up|collection|gate|door|exit|locker|redemption|parking|staff|approval) (?:codes?|pin|number|no)` +
 		`|(?:mã|ma) (?:số thuế|so thue|đơn|don|đơn hàng|don hang|vận đơn|van don|giao dịch|giao dich|giảm giá|giam gia|khuyến mãi|khuyen mai|đặt chỗ|dat cho|yêu cầu|yeu cau|khách hàng|khach hang|vé|ve|sản phẩm|san pham|bưu chính|buu chinh|tham chiếu|tham chieu|nhận hàng|nhan hang|tra cứu|tra cuu|lấy hàng|lay hang|hóa đơn|hoá đơn|hoa don)` +
-		`|orders?|đơn|đơn hàng|don hang|vận đơn|van don|invoice|(?:hoá|hóa|hoa) (?:đơn|don)|receipt|booking|reservation|ticket|vé|case|request|yêu cầu|yeu cau|ref|reference|tracking|transaction|giao dịch|giao dich|payment|thanh toán|thanh toan|accounts?|ending|last (?:four|4)|đuôi|card|thẻ|tài khoản|tai khoan|customer|amount|total|số tiền|so tien|tổng|tong|discount|voucher|coupon|giảm giá|giam gia|khuyến mãi|khuyen mai|hotline|tổng đài|tong dai|phone|tel|call|gọi|điện thoại|dien thoai|id|ltd|inc|llc|jsc|street|suite|avenue|copyright|line|issue|bug|pull request|port` + foreignOther)
+		`|orders?|đơn|đơn hàng|don hang|vận đơn|van don|invoice|(?:hoá|hóa|hoa) (?:đơn|don)|receipt|booking|reservation|ticket|vé|case|request|yêu cầu|yeu cau|ref|reference|tracking|transaction|giao dịch|giao dich|payment|thanh toán|thanh toan|accounts?|ending|last (?:four|4)|đuôi|card|thẻ|tài khoản|tai khoan|customer|amount|total|số tiền|so tien|tổng|tong|discount|voucher|coupon|giảm giá|giam gia|khuyến mãi|khuyen mai|hotline|tổng đài|tong dai|phone|tel|call|gọi|điện thoại|dien thoai|id|ltd|inc|llc|jsc|street|suite|avenue|copyright|(?:po )?box|line|issue|bug|pull request|port` + foreignOther)
 	// "to verify your account 829104" announces the code, not an account number.
 	ownAccount = wordList(`(?:verify|confirm|activate|access|secure|unlock|(?:log|sign) in to) (?:your|my) account|(?:xác minh|xác thực|xác nhận|kích hoạt|đăng nhập|đăng nhập vào|xac minh|xac thuc|xac nhan|kich hoat|dang nhap|dang nhap vao) (?:tài khoản|tai khoan)`)
 	place      = wordList(`street|st|avenue|ave|road|rd|parkway|pkwy|boulevard|blvd|drive|lane|suite|floor|đường|phường|quận`)
@@ -98,7 +98,7 @@ func Code(length int, values ...string) string {
 	if n := len(src); n >= 4 && n <= maxDigits && (length == 0 || n == length) && digitsRe.FindString(src) == src {
 		return src
 	}
-	best := digitCode(length, src, strings.Join(broken, ". "))
+	best := digitCode(length, src, breakBeforeAddress(strings.Join(broken, ". ")))
 	for _, c := range []candidate{lineCode(length, blocks), letterCode(length, blocks)} {
 		if c.code != "" && (best.code == "" || c.cost < best.cost) {
 			best = c
@@ -206,6 +206,35 @@ func sentToPhone(lead, code string) bool {
 	return len(code) >= 7 && sentToRe.MatchString(lead)
 }
 
+// breakBeforeAddress restores the line break that a preview lost in "your code is 927 401 52 Some
+// Street": groups of one size are the code, the odd one starts an address.
+func breakBeforeAddress(broken string) string {
+	var out []byte
+	for _, m := range numberRe.FindAllStringIndex(broken, 20*maxCandidates) {
+		groups := strings.Split(broken[m[0]:m[1]], " ")
+		if len(groups) < 2 || !addressRe.MatchString(after(broken, m[1], 3)) || !saysEndRe.MatchString(strings.TrimRight(before(broken, m[0], 20), " ")) {
+			continue
+		}
+		same := 1
+		for same < len(groups) && len(groups[same]) == len(groups[0]) {
+			same++
+		}
+		for same > 1 && same*len(groups[0]) > maxDigits {
+			same--
+		}
+		if n := same * len(groups[0]); same < len(groups) && n >= 4 && n <= maxDigits {
+			if out == nil {
+				out = []byte(broken)
+			}
+			out[m[0]+n+same-1] = '\n'
+		}
+	}
+	if out == nil {
+		return broken
+	}
+	return string(out)
+}
+
 // partOfKey: the "4821" of an issue "ENG-4821", unless it is announced ("code: FB-4821").
 func partOfKey(broken string, from, to int) bool {
 	key := keyRe.FindString(broken[max(0, from-24):from])
@@ -270,6 +299,15 @@ func codeCost(src, broken string, from, to int, code string, grouped bool) (cost
 	}
 	if dubiousRe.MatchString(code) && !grouped && !(found && tightRe.MatchString(lead[word.to:])) {
 		return 0, false
+	}
+
+	// "your code is K7PX92 119021 Москва": the code stands in between.
+	if found && !saysEndRe.MatchString(strings.TrimRight(lead, ` "'(<*[`)) {
+		for _, t := range tokens(lead[word.to:], 0) {
+			if t.shape == random {
+				return 0, false
+			}
+		}
 	}
 
 	if !hasWord(strongWord, lead) && isOffer(lead[word.to:]+code+after(src, to, trailContext)) {

@@ -82,6 +82,28 @@ func TestReviewedCodes(t *testing.T) {
 	})
 }
 
+// A preview has lost its line breaks: what follows the code runs into it.
+func TestFlatPreview(t *testing.T) {
+	runCodes(t, []codeCase{
+		{"grouped, then a street", "", "Mã OTP: 927 401 52 Phố Thử, Phường 4", "", "927401"},
+		{"grouped, then a long street number", "", "Your verification code is 604 118 1600 Test Street", "", "604118"},
+		{"four digits, then a street", "", "Your verification code is 4821 548 Market St", "", "4821"},
+		{"steam, then a street", "", "Here is the Steam Guard code you need to login: 7MXP2 1600 Test Street", "", "7MXP2"},
+		{"letters, then a postcode", "", "Your verification code is K7PX92 119021 Москва", "", "K7PX92"},
+		{"two groups of four", "", "Your verification code is 1234 5678", "", "12345678"},
+		{"three and three, then a street", "", "Enter this verification code to continue: 903 226 548 Market Street", "", "903226"},
+		{"po box", "", "Here is the code you need to access your account: RVTGK If this was not you, write to PO Box 1688 Bellevue", "", ""},
+		{"phone number", "", "Your code is ready, call 0912 345 678 to verify", "", ""},
+		{"account token first", "", "Your code for AB12CD34 is 482913", "", "482913"},
+	})
+	if got := Lines("", "<p>Code</p><p>482\n913</p>"); got != "Code\n482 913" {
+		t.Errorf("Lines: %q", got)
+	}
+	if got := Lines("a\n\n b", "<p>x</p>"); got != "a\nb" {
+		t.Errorf("Lines: %q", got)
+	}
+}
+
 func TestReviewedLinks(t *testing.T) {
 	a := func(url, label string) string { return `<a href="` + url + `">` + label + `</a> ` }
 	const (

@@ -421,7 +421,7 @@ func inlineCost(lead, trail string, t token) (int, bool) {
 			if t.shape != random && ((t.shape == wordy && shouting) || !endRe.MatchString(trail)) {
 				return 0, false
 			}
-			if tight || strings.Trim(middle, " ") == "" || strong || purposeRe.MatchString(middle) {
+			if tight || strings.Trim(middle, " ") == "" || strong || purposeRe.MatchString(middle) || hasWord(purpose, middle) {
 				return utf8.RuneCountInString(gap), true
 			}
 			return 0, false
