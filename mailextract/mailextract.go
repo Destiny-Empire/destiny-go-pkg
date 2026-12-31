@@ -2,56 +2,67 @@
 //
 // It is the only implementation: services attach Detected to the messages they return and
 // clients just display it. Codes and links are credentials: never log them, nor the message.
+//
+// Message bodies are attacker controlled, so every step is linear in the size of the body.
 package mailextract
 
 import (
-	"html"
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // Detected is what a service attaches to a message.
 type Detected struct {
-	Code string `json:"code"` // "" when the message has none
+	Code string `json:"code"` // 4 to 8 digits, "" when the message has none
 	Link *Link  `json:"link,omitempty"`
 }
 
-// Message bodies are attacker controlled, so the amount of work per message is capped.
 const (
-	maxHTML       = 1 << 20
-	maxText       = 256 << 10
+	maxText       = 64 << 10 // visible characters, not HTML
+	maxSubject    = 1 << 10
 	maxCandidates = 200
+	cutPreview    = 180 // previews this long may have been cut
 )
 
 // Detect looks for a code and a link in one message. Any argument may be empty.
 func Detect(subject, text, htmlBody string) Detected {
 	d := Detected{Code: FindCode(0, subject, text, htmlBody)}
-	if links := Links(htmlBody, text); len(links) > 0 {
+	if links := Links(subject, htmlBody, text); len(links) > 0 {
 		d.Link = &links[0]
 	}
 	return d
 }
 
-// space matches what a reader sees as white space. RE2's \s is ASCII only.
-const space = `[\t\n\v\f\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
-
-var (
-	spaceRe   = regexp.MustCompile(space + `+`)
-	commentRe = regexp.MustCompile(`<!--[\s\S]*?-->`)
-	hiddenRe  = regexp.MustCompile(`(?i)<head\b[\s\S]*?</head>|<script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>`)
-	tagRe     = regexp.MustCompile(`<[^>]*>`)
-)
+// DetectPreview is Detect for a list entry that only has the beginning of the text. It never
+// returns a link, and ignores a number at the end of the preview: both may be cut short.
+func DetectPreview(subject, preview string) Detected {
+	if utf8.RuneCountInString(preview) >= cutPreview {
+		preview = strings.TrimRightFunc(preview, func(r rune) bool {
+			return unicode.IsDigit(r) || unicode.IsSpace(r) || r == '-' || r == '…'
+		})
+	}
+	return Detected{Code: FindCode(0, subject, preview, "")}
+}
 
 // Text returns the visible text of an HTML body on one line, entities decoded.
 func Text(htmlBody string) string {
-	s := clip(htmlBody, maxHTML)
-	s = commentRe.ReplaceAllString(s, " ")
-	s = hiddenRe.ReplaceAllString(s, " ")
-	return oneLine(html.UnescapeString(tagRe.ReplaceAllString(s, " ")))
+	text, _ := parse(htmlBody)
+	return text
 }
 
-func oneLine(s string) string { return strings.Trim(spaceRe.ReplaceAllString(s, " "), " ") }
+// space matches what a reader sees as white space. RE2's \s is ASCII only.
+const space = `[\t\n\v\f\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
+
+var spaceRe = regexp.MustCompile(space + `+`)
+
+// oneLine also composes accents: the word lists hold "ã", not "a" + "◌̃".
+func oneLine(s string) string {
+	return strings.Trim(spaceRe.ReplaceAllString(norm.NFC.String(s), " "), " ")
+}
 
 // clip cuts s to at most n bytes without splitting a character.
 func clip(s string, n int) string {
@@ -64,16 +75,21 @@ func clip(s string, n int) string {
 	return s[:n]
 }
 
-// around returns up to before/after characters on each side of s[from:to].
-func around(s string, from, to, before, after int) (string, string) {
-	start, end := from, to
-	for i := 0; i < before && start > 0; i++ {
-		_, n := utf8.DecodeLastRuneInString(s[:start])
-		start -= n
+// before and after return up to n characters on that side of position i.
+func before(s string, i, n int) string {
+	start := i
+	for ; n > 0 && start > 0; n-- {
+		_, size := utf8.DecodeLastRuneInString(s[:start])
+		start -= size
 	}
-	for i := 0; i < after && end < len(s); i++ {
-		_, n := utf8.DecodeRuneInString(s[end:])
-		end += n
+	return s[start:i]
+}
+
+func after(s string, i, n int) string {
+	end := i
+	for ; n > 0 && end < len(s); n-- {
+		_, size := utf8.DecodeRuneInString(s[end:])
+		end += size
 	}
-	return s[start:from], s[to:end]
+	return s[i:end]
 }

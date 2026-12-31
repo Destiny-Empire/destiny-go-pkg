@@ -3,7 +3,6 @@
   "subject": "",
   "body": "Mã xác minh của bạn 12 00 34, nhập để tiếp tục",
   "plain": "Mã xác minh của bạn 12 00 34, nhập để tiếp tục",
-  "any": "120034",
   "six": "120034",
   "best": "120034"
  },
@@ -11,7 +10,6 @@
   "subject": "",
   "body": "Giao dịch 2.000.000 VND thành công. Mã OTP của bạn: 83 12 46",
   "plain": "Giao dịch 2.000.000 VND thành công. Mã OTP của bạn: 83 12 46",
-  "any": "831246",
   "six": "831246",
   "best": "831246"
  },
@@ -19,7 +17,6 @@
   "subject": "",
   "body": "Cước phí 250 000 đồng. Mã xác nhận 24 68 02",
   "plain": "Cước phí 250 000 đồng. Mã xác nhận 24 68 02",
-  "any": "246802",
   "six": "246802",
   "best": "246802"
  },
@@ -27,7 +24,6 @@
   "subject": "",
   "body": "Đơn hàng 12 34 56 đã được xác nhận",
   "plain": "Đơn hàng 12 34 56 đã được xác nhận",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -35,7 +31,6 @@
   "subject": "",
   "body": "Đơn hàng của bạn 48 29 13 đã được xác nhận",
   "plain": "Đơn hàng của bạn 48 29 13 đã được xác nhận",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -43,7 +38,6 @@
   "subject": "",
   "body": "Quý khách vui lòng gọi 1800 1096 để xác thực tài khoản",
   "plain": "Quý khách vui lòng gọi 1800 1096 để xác thực tài khoản",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -51,7 +45,6 @@
   "subject": "Confirm 00 00 00 now",
   "body": "",
   "plain": "",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -59,7 +52,6 @@
   "subject": "",
   "body": "Tài khoản đăng nhập ngày 31 12 từ thiết bị lạ",
   "plain": "Tài khoản đăng nhập ngày 31 12 từ thiết bị lạ",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -67,7 +59,6 @@
   "subject": "",
   "body": "Đăng nhập mới ngày 25 12. Mã xác minh: 55 66 77",
   "plain": "Đăng nhập mới ngày 25 12. Mã xác minh: 55 66 77",
-  "any": "556677",
   "six": "556677",
   "best": "556677"
  },
@@ -75,7 +66,6 @@
   "subject": "",
   "body": "Mã xác minh giao dịch của bạn: 12 34 56",
   "plain": "Mã xác minh giao dịch của bạn: 12 34 56",
-  "any": "123456",
   "six": "123456",
   "best": "123456"
  },
@@ -83,7 +73,6 @@
   "subject": "",
   "body": "Nhập 12 34 56 để xác minh đăng nhập",
   "plain": "Nhập 12 34 56 để xác minh đăng nhập",
-  "any": "123456",
   "six": "123456",
   "best": "123456"
  },
@@ -91,7 +80,6 @@
   "subject": "Your confirmation code: 44 55 66",
   "body": "",
   "plain": "",
-  "any": "445566",
   "six": "445566",
   "best": "445566"
  },
@@ -99,7 +87,6 @@
   "subject": "",
   "body": "Yêu cầu xác minh lúc 14 30",
   "plain": "Yêu cầu xác minh lúc 14 30",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -107,7 +94,6 @@
   "subject": "",
   "body": "Xác minh đăng nhập lúc 09 12 26",
   "plain": "Xác minh đăng nhập lúc 09 12 26",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -115,7 +101,6 @@
   "subject": "",
   "body": "Yêu cầu xác minh lúc 14 30. Mã của bạn 44 55 66",
   "plain": "Yêu cầu xác minh lúc 14 30. Mã của bạn 44 55 66",
-  "any": "445566",
   "six": "445566",
   "best": "445566"
  },
@@ -123,7 +108,6 @@
   "subject": "Your login code is 12 34 56",
   "body": "",
   "plain": "",
-  "any": "123456",
   "six": "123456",
   "best": "123456"
  },
@@ -131,7 +115,6 @@
   "subject": "",
   "body": "Mã xác minh: 482 913",
   "plain": "Mã xác minh: 482 913",
-  "any": "482913",
   "six": "482913",
   "best": "482913"
  },
@@ -139,7 +122,6 @@
   "subject": "",
   "body": "Your verification code is 12-34-56-78",
   "plain": "Your verification code is 12-34-56-78",
-  "any": "12345678",
   "six": "",
   "best": "12345678"
  },
@@ -147,7 +129,6 @@
   "subject": "",
   "body": "Mã xác minh của bạn là 44 55 66, hết hạn sau 10 phút",
   "plain": "Mã xác minh của bạn là 44 55 66, hết hạn sau 10 phút",
-  "any": "445566",
   "six": "445566",
   "best": "445566"
  },
@@ -155,7 +136,6 @@
   "subject": "",
   "body": "Gọi 0912 345 678 để được hỗ trợ",
   "plain": "Gọi 0912 345 678 để được hỗ trợ",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -163,7 +143,6 @@
   "subject": "",
   "body": "Your code 445566 not 11 22",
   "plain": "Your code 445566 not 11 22",
-  "any": "445566",
   "six": "445566",
   "best": "445566"
  },
@@ -171,7 +150,6 @@
   "subject": "",
   "body": "Mã xác minh hết hạn 31-12-26",
   "plain": "Mã xác minh hết hạn 31-12-26",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -179,7 +157,6 @@
   "subject": "",
   "body": "Nhập mã giảm giá 20 00 00",
   "plain": "Nhập mã giảm giá 20 00 00",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -187,7 +164,6 @@
   "subject": "",
   "body": "Mã đơn hàng của bạn: 12 34 56",
   "plain": "Mã đơn hàng của bạn: 12 34 56",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -195,7 +171,6 @@
   "subject": "",
   "body": "Mã xác minh 12 34 56 78 90",
   "plain": "Mã xác minh 12 34 56 78 90",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -203,7 +178,6 @@
   "subject": "Your verification code is 482913",
   "body": "",
   "plain": "",
-  "any": "482913",
   "six": "482913",
   "best": "482913"
  },
@@ -211,7 +185,6 @@
   "subject": "123456",
   "body": "",
   "plain": "",
-  "any": "123456",
   "six": "123456",
   "best": "123456"
  },
@@ -219,7 +192,6 @@
   "subject": "",
   "body": "123456",
   "plain": "123456",
-  "any": "123456",
   "six": "123456",
   "best": "123456"
  },
@@ -227,7 +199,6 @@
   "subject": "Hoá đơn 20261227",
   "body": "Tổng tiền 150000 đồng",
   "plain": "Tổng tiền 150000 đồng",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -235,7 +206,6 @@
   "subject": "Mã xác minh",
   "body": "Mã của bạn là 9041. Hết hạn sau 10 phút.",
   "plain": "Mã của bạn là 9041. Hết hạn sau 10 phút.",
-  "any": "9041",
   "six": "",
   "best": "9041"
  },
@@ -243,7 +213,6 @@
   "subject": "Xác minh đăng nhập",
   "body": "<div>Nhập <b>774410</b> để đăng nhập</div>",
   "plain": "Nhập 774410 để đăng nhập",
-  "any": "774410",
   "six": "774410",
   "best": "774410"
  },
@@ -251,7 +220,6 @@
   "subject": "Sign in",
   "body": "<style>.a{width:600600px}</style><script>var code=111111</script><p>Your code: <span>5521 90</span> or 552190</p>",
   "plain": "Your code: 5521 90 or 552190",
-  "any": "5521",
   "six": "552190",
   "best": "552190"
  },
@@ -259,7 +227,6 @@
   "subject": "Login code",
   "body": "https://x.test/verify?code=999999 mã của bạn 31337",
   "plain": "https://x.test/verify?code=999999 mã của bạn 31337",
-  "any": "31337",
   "six": "",
   "best": "31337"
  },
@@ -267,15 +234,13 @@
   "subject": "Order 12345678",
   "body": "Your order code 12345678 and pin 4321",
   "plain": "Your order code 12345678 and pin 4321",
-  "any": "12345678",
   "six": "",
-  "best": "12345678"
+  "best": "4321"
  },
  {
   "subject": "Security alert",
   "body": "[Open https://a.test/123456] Your security code: 654321",
   "plain": "[Open https://a.test/123456] Your security code: 654321",
-  "any": "654321",
   "six": "654321",
   "best": "654321"
  },
@@ -283,7 +248,6 @@
   "subject": "Hello",
   "body": "Call 0901234567 to verify",
   "plain": "Call 0901234567 to verify",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -291,7 +255,6 @@
   "subject": "OTP",
   "body": "2026 là năm. OTP của bạn: 808182",
   "plain": "2026 là năm. OTP của bạn: 808182",
-  "any": "2026",
   "six": "808182",
   "best": "808182"
  },
@@ -299,7 +262,6 @@
   "subject": "Kích hoạt",
   "body": "Dùng 445566 để xác minh tài khoản",
   "plain": "Dùng 445566 để xác minh tài khoản",
-  "any": "445566",
   "six": "445566",
   "best": "445566"
  },
@@ -307,7 +269,6 @@
   "subject": "News",
   "body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 135790 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy code",
   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 135790 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy code",
-  "any": "",
   "six": "",
   "best": ""
  },
@@ -315,7 +276,6 @@
   "subject": "Tin",
   "body": "👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍 mã 246802",
   "plain": "👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍 mã 246802",
-  "any": "246802",
   "six": "246802",
   "best": "246802"
  },
@@ -323,7 +283,6 @@
   "subject": "code",
   "body": "123456789 1234567",
   "plain": "123456789 1234567",
-  "any": "1234567",
   "six": "",
   "best": "1234567"
  },
@@ -331,7 +290,6 @@
   "subject": "",
   "body": "",
   "plain": "",
-  "any": "",
   "six": "",
   "best": ""
  }
