@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 type span struct{ from, to int }
@@ -17,7 +19,7 @@ type wordSet map[string][]string
 // wordList builds a wordSet from a regexp made of literals, groups, "|", "?" and classes, all
 // lower case.
 func wordList(pattern string) wordSet {
-	re, err := syntax.Parse(pattern, syntax.Perl)
+	re, err := syntax.Parse(norm.NFC.String(pattern), syntax.Perl)
 	if err != nil {
 		panic(err)
 	}
@@ -71,14 +73,24 @@ func expand(re *syntax.Regexp) []string {
 	panic("mailextract: unsupported pattern " + re.String())
 }
 
+// joined reports scripts that glue words together (no spaces, or prefixes as in Arabic) or use
+// marks that are not letters: there every character starts a word.
+func joined(r rune) bool {
+	return r >= 0x590 && (r == 'ー' || unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul,
+		unicode.Thai, unicode.Devanagari, unicode.Arabic, unicode.Hebrew))
+}
+
 // wordEnd returns the end of the word at s[i]: letters, with one digit in front allowed ("2fa").
 func wordEnd(s string, i int) int {
+	if r, size := utf8.DecodeRuneInString(s[i:]); joined(r) {
+		return i + size
+	}
 	if i < len(s) && s[i] >= '0' && s[i] <= '9' {
 		i++
 	}
 	for i < len(s) {
 		r, size := utf8.DecodeRuneInString(s[i:])
-		if !unicode.IsLetter(r) {
+		if !unicode.IsLetter(r) || joined(r) {
 			break
 		}
 		i += size
@@ -99,7 +111,8 @@ func words(set wordSet, s string) []span {
 		next := end
 		for _, p := range set[strings.ToLower(s[i:end])] {
 			if n := foldPrefix(s[i:], p); n > 0 {
-				if r, _ := utf8.DecodeRuneInString(s[i+n:]); !unicode.IsLetter(r) {
+				last, _ := utf8.DecodeLastRuneInString(p)
+				if r, _ := utf8.DecodeRuneInString(s[i+n:]); !unicode.IsLetter(r) || joined(r) || joined(last) {
 					out = append(out, span{i, i + n})
 					next = i + n
 					break

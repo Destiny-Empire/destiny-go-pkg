@@ -8,18 +8,18 @@ import (
 )
 
 const (
-	codeWords   = `otp|codes?|passcode|pin|one[- ]?time|2fa|mã|mật khẩu|mat khau|xác minh|xac minh|ma (?:otp|pin|xac nhan|xac minh|xac thuc|kich hoat|dang nhap|bao mat|cua ban)`
-	strongWords = `otp|passcode|one[- ]?time|verification|verify|confirmation|confirm|activation|activate|(?:security|login|access|sign[- ]?in)[- ]code|authentication|authenticate|2fa|two[- ]factor|mã otp|ma otp|mã bảo mật|ma bao mat|(?:xác|xac)[- ](?:minh|thực|thuc|nhận|nhan)|(?:kích|kich)[- ](?:hoạt|hoat)|(?:đăng|dang)[- ](?:nhập|nhap)`
-	actionWords = `use|enter|input|copy|paste|submit|nhập|nhap|dùng|dung|sử dụng|su dung`
+	codeWords   = `otp|codes?|passcode|pin|one[- ]?time|2fa|mã|mật khẩu|mat khau|xác minh|xac minh|ma (?:otp|pin|xac nhan|xac minh|xac thuc|kich hoat|dang nhap|bao mat|cua ban)|(?:temporary|one[- ]time) password` + foreignCode
+	strongWords = `otp|passcode|one[- ]?time|verification|verify|confirmation|confirm|activation|activate|(?:security|login|access|sign[- ]?in)[- ]code|authentication|authenticate|2fa|two[- ]factor|mã otp|ma otp|mã bảo mật|ma bao mat|(?:xác|xac)[- ](?:minh|thực|thuc|nhận|nhan)|(?:kích|kich)[- ](?:hoạt|hoat)|(?:đăng|dang)[- ](?:nhập|nhap)|(?:temporary|one[- ]time) password|mật khẩu tạm thời|mat khau tam thoi` + foreignStrong
+	actionWords = `use|enter|input|copy|paste|submit|nhập|nhap|dùng|dung|sử dụng|su dung` + foreignAction
 )
 
 // Every pattern below runs on oneLine text, so a plain space is the only white space.
 var (
-	linkTextRe = regexp.MustCompile(`(?i)\[[^\]]*(?:https?://|www\.)[^\]]*\]`)
-	linkRe     = regexp.MustCompile(`(?i)\b(?:https?://|www\.)[^ ]+`)
+	linkTextRe = regexp.MustCompile(`(?i)\[[^\]\n]*(?:https?://|www\.)[^\]\n]*\]`)
+	linkRe     = regexp.MustCompile(`(?i)\b(?:https?://|www\.)[^ \n]+`)
 
-	// 482913 | 482 913, 482-913 | 4 8 2 9 1 3
-	numberRe = regexp.MustCompile(`\b(?:\d{2,4}(?:[- ]\d{2,4}){1,3}|\d(?: \d){3,7}|\d+)\b`)
+	// 482913 | 482 913, 482-913 | 4 8 2 9 1 3, 4-8-2-9-1-3
+	numberRe = regexp.MustCompile(`\b(?:\d{2,4}(?:[- ]\d{2,4}){1,3}|\d(?:[- ]\d){3,7}|\d+)\b`)
 	digitsRe = regexp.MustCompile(`\d+`)
 	sepRe    = regexp.MustCompile(`[- ]`)
 
@@ -28,9 +28,9 @@ var (
 	// Words specific enough to accept digits written in groups, or a code "for your order".
 	strongWord = wordList(strongWords)
 	// Nouns whose number is not a code. The compounds hide the "code"/"mã" inside them.
-	otherWord = wordList(`(?:ref|reference|order|booking|tracking|promo|promotion|discount|coupon|voucher|gift|zip|postal|area|country|product|transaction|invoice|tax|error|customer|ticket) (?:code|pin|number|no)` +
-		`|(?:mã|ma) (?:số thuế|so thue|đơn|don|đơn hàng|don hang|vận đơn|van don|giao dịch|giao dich|giảm giá|giam gia|khuyến mãi|khuyen mai|đặt chỗ|dat cho|yêu cầu|yeu cau|khách hàng|khach hang|vé|ve|sản phẩm|san pham|bưu chính|buu chinh|tham chiếu|tham chieu|hóa đơn|hoá đơn|hoa don)` +
-		`|orders?|đơn|đơn hàng|don hang|vận đơn|van don|invoice|(?:hoá|hóa|hoa) (?:đơn|don)|receipt|booking|reservation|ticket|vé|case|request|yêu cầu|yeu cau|ref|reference|tracking|transaction|giao dịch|giao dich|payment|thanh toán|thanh toan|accounts?|ending|last (?:four|4)|đuôi|card|thẻ|tài khoản|tai khoan|customer|amount|total|số tiền|so tien|tổng|tong|discount|voucher|coupon|giảm giá|giam gia|khuyến mãi|khuyen mai|hotline|tổng đài|tong dai|phone|tel|call|gọi|điện thoại|dien thoai|id|ltd|inc|llc|jsc|street|suite|avenue|copyright`)
+	otherWord = wordList(`(?:ref|reference|order|booking|tracking|promo|promotion|discount|coupon|voucher|gift|zip|postal|area|country|product|transaction|invoice|tax|error|customer|ticket|pick-?up|collection|gate|door|exit|locker|redemption|parking|staff|approval) (?:codes?|pin|number|no)` +
+		`|(?:mã|ma) (?:số thuế|so thue|đơn|don|đơn hàng|don hang|vận đơn|van don|giao dịch|giao dich|giảm giá|giam gia|khuyến mãi|khuyen mai|đặt chỗ|dat cho|yêu cầu|yeu cau|khách hàng|khach hang|vé|ve|sản phẩm|san pham|bưu chính|buu chinh|tham chiếu|tham chieu|nhận hàng|nhan hang|tra cứu|tra cuu|lấy hàng|lay hang|hóa đơn|hoá đơn|hoa don)` +
+		`|orders?|đơn|đơn hàng|don hang|vận đơn|van don|invoice|(?:hoá|hóa|hoa) (?:đơn|don)|receipt|booking|reservation|ticket|vé|case|request|yêu cầu|yeu cau|ref|reference|tracking|transaction|giao dịch|giao dich|payment|thanh toán|thanh toan|accounts?|ending|last (?:four|4)|đuôi|card|thẻ|tài khoản|tai khoan|customer|amount|total|số tiền|so tien|tổng|tong|discount|voucher|coupon|giảm giá|giam gia|khuyến mãi|khuyen mai|hotline|tổng đài|tong dai|phone|tel|call|gọi|điện thoại|dien thoai|id|ltd|inc|llc|jsc|street|suite|avenue|copyright|line|issue|bug|pull request|port` + foreignOther)
 	// "to verify your account 829104" announces the code, not an account number.
 	ownAccount = wordList(`(?:verify|confirm|activate|access|secure|unlock|(?:log|sign) in to) (?:your|my) account|(?:xác minh|xác thực|xác nhận|kích hoạt|đăng nhập|đăng nhập vào|xac minh|xac thuc|xac nhan|kich hoat|dang nhap|dang nhap vao) (?:tài khoản|tai khoan)`)
 	place      = wordList(`street|st|avenue|ave|road|rd|parkway|pkwy|boulevard|blvd|drive|lane|suite|floor|đường|phường|quận`)
@@ -43,10 +43,10 @@ var (
 
 	sentenceRe = regexp.MustCompile(`[.!?;] `)
 	aloneRe    = regexp.MustCompile(`(?i)(?:^|[.!?;:]|[.!?;:] (?:it|this|that) is|[.!?;:] (?:đó|đây) là)[ "'(<*-]*(?:\d+ )?$`)
-	saysRe     = regexp.MustCompile(`(?i)^(?: (?:của|cua) (?:bạn|ban))?(?: (?:is|là|la)|:)[ :"'(<-]*$`)
+	saysRe     = regexp.MustCompile(`(?i)^(?: (?:của|cua) (?:bạn|ban))?(?: (?:is|là|la|es|é|est|ist|lautet|è|jest|är|este|είναι|adalah|ialah|是|为|為|は|는|은)|:)[ :"'(<-]*$`)
 	copulaRe   = regexp.MustCompile(`(?i) (?:is|là|la)[ :"'(<]*$`)
 	tightRe    = regexp.MustCompile(`(?i)^(?: (?:của|cua) (?:bạn|ban))?(?: (?:is|là|la))?[ :"'(<-]*$`)
-	unitRe     = wordList(`vnd|vnđ|đ|đồng|dong|usd|eur|k|phút|phut|giờ|ngày|minutes?|hours?|days?|điểm|points?`)
+	unitRe     = wordList(`vnd|vnđ|đ|đồng|dong|usd|eur|k|phút|phut|giờ|ngày|minutes?|hours?|days?|điểm|points?` + foreignUnits)
 
 	// Years, yyyymmdd dates and Vietnamese hotlines: codes only when right after the word.
 	dubiousRe = regexp.MustCompile(`^(?:(?:19|20)\d{2}(?:(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))?|1[89]00(?:\d{4})?)$`)
@@ -54,6 +54,8 @@ var (
 )
 
 const (
+	maxDigits     = 8
+	maxCode       = 12
 	codeContext   = 90
 	trailContext  = 60
 	sixDigitBonus = 10
@@ -65,44 +67,94 @@ const (
 // when the text has none (it is often just "view the HTML version"). See Code for length.
 func FindCode(length int, subject, text, htmlBody string) string {
 	subject = clip(subject, maxSubject)
-	if c := Code(length, subject, Text(text)); c != "" || htmlBody == "" {
+	body, _ := parse(text, true)
+	if c := Code(length, subject, body); c != "" || htmlBody == "" {
 		return c
 	}
-	return Code(length, subject, Text(htmlBody))
+	body, _ = parse(htmlBody, false)
+	return Code(length, subject, body)
 }
 
-// Code returns the code in the given plain texts, "" if none. length 4..8 asks for exactly that
-// many digits, 0 accepts 4 to 8. The number closest to a word that announces a code wins, with a
-// small preference for 6 digits. Codes with letters are not recognised.
+// Code returns the code in the given plain texts, "" if none. A line break in them is one the
+// reader sees. length 4 to 12 asks for exactly that many characters, separators not counted; 0
+// accepts 4 to 8 digits, or 4 to 12 characters with letters among them. The candidate closest to
+// a word that announces a code wins, with a small preference for 6 digits.
 func Code(length int, values ...string) string {
-	lo, hi := length, length
-	if length == 0 {
-		lo, hi = 4, 8
-	} else if length < 4 || length > 8 {
+	if length != 0 && (length < 4 || length > maxCode) {
 		return ""
 	}
-	var parts []string
+	context := clip(strings.Join(values, " "), maxText)
+	var parts, broken, blocks []string
 	for _, v := range values {
-		if v = oneLine(clip(v, maxText)); v != "" {
-			parts = append(parts, v)
+		v = notSignIn(v, context)
+		v = linkRe.ReplaceAllString(linkTextRe.ReplaceAllString(lines(fold(clip(v, maxText))), " "), " ")
+		if v = lines(v); v != "" {
+			blocks = append(blocks, strings.Split(v, "\n")...)
+			parts = append(parts, strings.ReplaceAll(v, "\n", " "))
+			broken = append(broken, v)
 		}
 	}
 	src := strings.Join(parts, ". ") // separate sentences
-	src = oneLine(linkRe.ReplaceAllString(linkTextRe.ReplaceAllString(src, " "), " "))
-	if n := len(src); n >= lo && n <= hi && digitsRe.FindString(src) == src {
+	if n := len(src); n >= 4 && n <= maxDigits && (length == 0 || n == length) && digitsRe.FindString(src) == src {
 		return src
 	}
+	best := digitCode(length, src, strings.Join(broken, ". "))
+	for _, c := range []candidate{lineCode(length, blocks), letterCode(length, blocks)} {
+		if c.code != "" && (best.code == "" || c.cost < best.cost) {
+			best = c
+		}
+	}
+	return best.code
+}
 
+var (
+	meetingRe = regexp.MustCompile(`(?i)\b(?:meeting|webinar) id\b|id cuộc họp|会议号|ミーティング ?id`)
+	travelRe  = regexp.MustCompile(`(?i)\b(?:flight|itinerary|boarding pass|airline|hotel|reservation|appointment|check-in|check-out)\b|chuyến bay|khách sạn|đặt phòng|航班|フライト`)
+	cardRe    = regexp.MustCompile(`(?i)\b(?:card ending|receipt|merchant|amount paid)\b`)
+
+	presaleRe = regexp.MustCompile(`(?i)\bpre-?sale\b`)
+
+	accessWord  = regexp.MustCompile(`(?i)\baccess code\b`)
+	meetingWord = regexp.MustCompile(`(?i)\b(?:passcode|password|pin)\b|mật mã|mật khẩu|密码|パスコード`)
+	travelWord  = regexp.MustCompile(`(?i)\b(?:confirmation (?:code|number)|pin(?: code)?)\b|mã xác nhận`)
+	cardWord    = regexp.MustCompile(`(?i)\bauthori[sz]ation code\b`)
+)
+
+// notSignIn renames words that mean something else in this kind of mail: the passcode of a
+// meeting, the confirmation code of a flight, the authorization code of a card payment,
+// the access code of a ticket presale.
+func notSignIn(s, mail string) string {
+	for _, k := range []struct{ kind, word *regexp.Regexp }{{meetingRe, meetingWord}, {travelRe, travelWord}, {cardRe, cardWord}, {presaleRe, accessWord}} {
+		if k.word.MatchString(s) && k.kind.MatchString(mail) {
+			s = k.word.ReplaceAllString(s, "reference number")
+		}
+	}
+	return s
+}
+
+// candidate is a possible code; the lowest cost wins.
+type candidate struct {
+	code string
+	cost int
+}
+
+// digitCode looks for digits near a word that announces a code. broken is src with its line
+// breaks, at the same positions: a number never continues on the next line.
+func digitCode(length int, src, broken string) candidate {
+	lo, hi := length, length
+	if length == 0 {
+		lo, hi = 4, maxDigits
+	}
 	// Most numbers of a long mail are nowhere near a word that could announce them.
 	near := words(anyWord, src)
 	const window = codeContext * utf8.UTFMax
 
-	best, bestCost, seen := "", 0, 0
-	for _, m := range numberRe.FindAllStringIndex(src, 20*maxCandidates) {
+	best, seen := candidate{}, 0
+	for _, m := range numberRe.FindAllStringIndex(broken, 20*maxCandidates) {
 		raw := src[m[0]:m[1]]
 		code := sepRe.ReplaceAllString(raw, "")
 		grouped := code != raw
-		if len(code) < lo || len(code) > hi || (grouped && looksLikeNonCode(raw)) || partOfLongerNumber(src, m[0], m[1]) {
+		if len(code) < lo || len(code) > hi || (grouped && looksLikeNonCode(raw)) || partOfLongerNumber(broken, m[0], m[1]) || partOfLetterCode(broken, m[0], m[1]) || partOfKey(broken, m[0], m[1]) || opensAddress(broken, m[0], m[1]) {
 			continue
 		}
 		for len(near) > 0 && near[0].to < m[0]-window {
@@ -117,18 +169,51 @@ func Code(length int, values ...string) string {
 		if seen++; seen > maxCandidates {
 			break
 		}
-		cost, ok := codeCost(src, m[0], m[1], code, grouped)
+		cost, ok := codeCost(src, broken, m[0], m[1], code, grouped)
 		if !ok {
 			continue
 		}
 		if len(code) == 6 {
 			cost -= sixDigitBonus
 		}
-		if best == "" || cost < bestCost {
-			best, bestCost = code, cost
+		if best.code == "" || cost < best.cost {
+			best = candidate{code, cost}
 		}
 	}
 	return best
+}
+
+var (
+	addressRe = regexp.MustCompile(`^,? [\p{Lu}\p{Lo}]`)
+	saysEndRe = regexp.MustCompile(`(?i)(?:(?:^| )(?:is|are|là|la|es|é|est|ist|lautet|è|jest|är|este|είναι|adalah|ialah)|:|是|为|為|は|는|은)$`)
+	proseRe   = regexp.MustCompile(`^ (?:[a-hj-z]|i[a-eg-rt-z])[a-z]+`) // "1024 claps", not "829104 is" or "829104 if"
+	keyRe     = regexp.MustCompile(`(?:[A-Za-z]{2,}-|#)$`)
+)
+
+// opensAddress: "700000 TP. Hồ Chí Minh" on a line of its own, with no "code is:" right above.
+func opensAddress(broken string, from, to int) bool {
+	if from == 0 || broken[from-1] != '\n' || !addressRe.MatchString(after(broken, to, 3)) {
+		return false
+	}
+	line, _, _ := strings.Cut(after(broken, to, 2*codeContext), "\n")
+	return !saysEndRe.MatchString(broken[max(0, from-20):from-1]) && !hasWord(codeWord, line)
+}
+
+var sentToRe = regexp.MustCompile(`(?i)\b(?:sent|send|texted)\b[^.]* to(?: (?:your|this|the|my)(?: [a-z]+){1,3})?[ :]*$|(?:gửi|gui)(?: [^ .]+){0,6} (?:tới|đến|toi|den)(?: số[^.\d]{0,20})?[ :]*$`)
+
+// sentToPhone: "we sent your code to 555 0142".
+func sentToPhone(lead, code string) bool {
+	return len(code) >= 7 && sentToRe.MatchString(lead)
+}
+
+// partOfKey: the "4821" of an issue "ENG-4821", unless it is announced ("code: FB-4821").
+func partOfKey(broken string, from, to int) bool {
+	key := keyRe.FindString(broken[max(0, from-24):from])
+	if key == "" || hasWord(codeWord, key) {
+		return false
+	}
+	lead := strings.TrimRight(before(broken, from-len(key), codeContext), ` "'(<*[`)
+	return !saysEndRe.MatchString(lead) && !isYoursRe.MatchString(after(broken, to, 20))
 }
 
 // partOfLongerNumber recognises dates, decimals, times, phone numbers, prices and masked numbers.
@@ -153,17 +238,20 @@ func partOfLongerNumber(s string, from, to int) bool {
 }
 
 // codeCost says how far the number is from the word announcing it; ok is false if none does.
-func codeCost(src string, from, to int, code string, grouped bool) (cost int, ok bool) {
+func codeCost(src, broken string, from, to int, code string, grouped bool) (cost int, ok bool) {
 	lead := before(src, from, codeContext)
 	announcing := codeWord
 	if grouped {
 		announcing = strongWord
-		if strings.HasSuffix(lead, " ") && len(lead) > 1 && lead[len(lead)-2] >= '0' && lead[len(lead)-2] <= '9' {
+		if b := broken[:from]; strings.HasSuffix(b, " ") && len(b) > 1 && b[len(b)-2] >= '0' && b[len(b)-2] <= '9' {
 			return 0, false // "0912 345 678"
 		}
-		if t := after(src, to, 2); len(t) == 2 && (t[0] == ' ' || t[0] == '-') && t[1] >= '0' && t[1] <= '9' {
+		if t := after(broken, to, 2); len(t) == 2 && (t[0] == ' ' || t[0] == '-') && t[1] >= '0' && t[1] <= '9' {
 			return 0, false
 		}
+	}
+	if sentToPhone(lead, code) {
+		return 0, false
 	}
 	others := outside(words(otherWord, lead), words(ownAccount, lead))
 	word, found := lastOutside(words(announcing, lead), others)
@@ -184,10 +272,14 @@ func codeCost(src string, from, to int, code string, grouped bool) (cost int, ok
 		return 0, false
 	}
 
+	if !hasWord(strongWord, lead) && isOffer(lead[word.to:]+code+after(src, to, trailContext)) {
+		return 0, false // "use code 482910 to save $10"
+	}
+
 	// In a later sentence only a number on its own is the code, not one in an address.
 	alone := aloneRe.MatchString(lead)
 	if found && sentenceRe.MatchString(lead[word.to:]) {
-		if !alone || (len(code) < 6 && hasWord(place, after(src, to, 30))) {
+		if !alone || proseRe.MatchString(after(broken, to, 20)) || (len(code) < 6 && hasWord(place, after(src, to, 30))) {
 			return 0, false
 		}
 		if n := len(others); n > 0 && sentenceRe.MatchString(lead[others[n-1].to:]) {

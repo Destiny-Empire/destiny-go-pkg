@@ -17,7 +17,9 @@ import (
 
 // Detected is what a service attaches to a message.
 type Detected struct {
-	Code string `json:"code"` // 4 to 8 digits, "" when the message has none
+	// Code is 4 to 8 digits without separators, or a code with letters exactly as shown
+	// ("K7PX92", "4F2-K9Q"). "" when the message has none.
+	Code string `json:"code"`
 	Link *Link  `json:"link,omitempty"`
 }
 
@@ -38,20 +40,26 @@ func Detect(subject, text, htmlBody string) Detected {
 }
 
 // DetectPreview is Detect for a list entry that only has the beginning of the text. It never
-// returns a link, and ignores a number at the end of the preview: both may be cut short.
+// returns a link, and ignores the last word of a long preview: both may be cut short.
 func DetectPreview(subject, preview string) Detected {
 	if utf8.RuneCountInString(preview) >= cutPreview {
-		preview = strings.TrimRightFunc(preview, func(r rune) bool {
-			return unicode.IsDigit(r) || unicode.IsSpace(r) || r == '-' || r == '…'
+		cut := strings.TrimRightFunc(strings.TrimRight(strings.TrimSuffix(preview, "..."), "…"), func(r rune) bool {
+			return r == '-' || unicode.IsDigit(r) || unicode.IsLetter(r)
 		})
+		if strings.ContainsFunc(preview[len(cut):], unicode.IsDigit) { // maybe one group of several
+			cut = strings.TrimRightFunc(cut, func(r rune) bool {
+				return r == '-' || unicode.IsDigit(r) || unicode.IsSpace(r)
+			})
+		}
+		preview = cut
 	}
 	return Detected{Code: FindCode(0, subject, preview, "")}
 }
 
 // Text returns the visible text of an HTML body on one line, entities decoded.
 func Text(htmlBody string) string {
-	text, _ := parse(htmlBody)
-	return text
+	text, _ := parse(htmlBody, true)
+	return strings.ReplaceAll(text, "\n", " ")
 }
 
 // space matches what a reader sees as white space. RE2's \s is ASCII only.
