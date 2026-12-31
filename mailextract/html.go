@@ -10,6 +10,7 @@ import (
 type anchor struct {
 	href, label string
 	lead        string // the text before it, back to the previous link
+	form        bool   // the target of a form, label is all its text
 }
 
 const maxLabel = 120
@@ -17,17 +18,39 @@ const maxLabel = 120
 // Only entities closed by ";": in a URL "&copy=2" is a parameter, not a © sign.
 var entityRe = regexp.MustCompile(`(?i)&(?:amp|quot|apos|lt|gt|#\d{1,7}|#x[0-9a-f]{1,6});`)
 
+var newlineRe = regexp.MustCompile(`[\r\n]+`)
+
 // In text any entity counts, but still not "&copy=2": the text may show a URL.
 var textEntityRe = regexp.MustCompile(`(?i)&(?:[a-z][a-z0-9]{1,31};|#\d{1,7};|#x[0-9a-f]{1,6};|nbsp)`)
 
-// parse walks an HTML body once and returns its visible text on one line and its links.
+// Tags that start a new line for the reader.
+var blockTag = map[string]bool{"p": true, "div": true, "br": true, "hr": true, "table": true, "tr": true, "td": true, "th": true,
+	"ul": true, "ol": true, "li": true, "h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true, "pre": true,
+	"center": true, "section": true, "article": true, "header": true, "footer": true, "main": true, "blockquote": true, "address": true}
+
+// parse walks a body once and returns its visible text, one line per block, and its links. In a
+// text part (plain) the line breaks of the source count too.
 // Mail HTML is often malformed, so nothing here depends on tags being balanced.
-func parse(s string) (string, []anchor) {
+func parse(s string, plain bool) (string, []anchor) {
+	plain = plain || !strings.Contains(s, "<")
 	var text strings.Builder
 	var anchors []anchor
 	var open *anchor
 	var alt string
 	start, prevEnd := 0, 0
+	write := func(part string) {
+		if !plain {
+			part = newlineRe.ReplaceAllString(part, " ")
+		}
+		text.WriteString(part)
+	}
+	newAnchor := func(href string) *anchor {
+		start, alt = text.Len(), ""
+		return &anchor{
+			href: strings.TrimSpace(entityRe.ReplaceAllStringFunc(href, html.UnescapeString)),
+			lead: visible(before(text.String()[prevEnd:], start-prevEnd, linkContext)),
+		}
+	}
 	closeAnchor := func() {
 		if open == nil {
 			return
@@ -47,13 +70,13 @@ func parse(s string) (string, []anchor) {
 	for i := 0; i < len(s); {
 		lt := strings.IndexByte(s[i:], '<')
 		if lt < 0 {
-			text.WriteString(s[i:])
+			write(s[i:])
 			break
 		}
-		text.WriteString(s[i : i+lt])
+		write(s[i : i+lt])
 		i += lt
 		if i > lastGT { // no tag can end here
-			text.WriteString(s[i:])
+			write(s[i:])
 			break
 		}
 		if strings.HasPrefix(s[i:], "<!--") {
@@ -71,7 +94,9 @@ func parse(s string) (string, []anchor) {
 			i++
 			continue
 		}
-		if t.name != "wbr" { // may sit inside a URL
+		if blockTag[strings.TrimPrefix(t.name, "/")] {
+			text.WriteByte('\n')
+		} else if t.name != "wbr" { // may sit inside a URL
 			text.WriteByte(' ')
 		}
 		i = end
@@ -100,13 +125,20 @@ func parse(s string) (string, []anchor) {
 		case "a":
 			closeAnchor()
 			if t.href != "" && len(anchors) < maxCandidates {
-				start, alt = text.Len(), ""
-				open = &anchor{
-					href: strings.TrimSpace(entityRe.ReplaceAllStringFunc(t.href, html.UnescapeString)),
-					lead: visible(before(text.String()[prevEnd:], start-prevEnd, linkContext)),
-				}
+				open = newAnchor(t.href)
 			}
-		case "/a":
+		case "form": // a button that submits to a link
+			if open == nil && t.href != "" && len(anchors) < maxCandidates {
+				open = newAnchor(t.href)
+				open.form = true
+			}
+		case "area":
+			if open == nil && t.href != "" && len(anchors) < maxCandidates {
+				open = newAnchor(t.href)
+				alt = t.alt
+				closeAnchor()
+			}
+		case "/a", "/form":
 			closeAnchor()
 		default:
 			if alt == "" {
@@ -115,11 +147,47 @@ func parse(s string) (string, []anchor) {
 		}
 	}
 	closeAnchor()
-	return visible(clip(text.String(), 4*maxText)), anchors
+	return lines(clip(text.String(), 4*maxText)), anchors
+}
+
+// lines cleans every line of s and drops the empty ones. Characters shown one per box come back
+// on one line.
+func lines(s string) string {
+	var out []string
+	boxes := 0 // lines of one character at the end of out
+	flush := func() {
+		if boxes >= 4 {
+			n := len(out) - boxes
+			out = append(out[:n], strings.Join(out[n:], " "))
+		}
+		boxes = 0
+	}
+	for _, line := range strings.FieldsFunc(s, func(r rune) bool { return r == '\n' || r == '\r' }) {
+		if line = visible(line); line == "" {
+			continue
+		}
+		if len(line) > 1 {
+			flush()
+			if n := len(out); isTriple(line) && n > 0 && isTriple(out[n-1]) { // "482" and "913" in two cells
+				out[n-1] += " " + line
+				continue
+			}
+			out = append(out, line)
+			continue
+		}
+		out = append(out, line)
+		boxes++
+	}
+	flush()
+	return strings.Join(out, "\n")
 }
 
 func visible(s string) string {
 	return oneLine(textEntityRe.ReplaceAllStringFunc(s, html.UnescapeString))
+}
+
+func isTriple(s string) bool {
+	return len(s) == 3 && strings.Trim(s, "0123456789") == ""
 }
 
 type tag struct{ name, href, alt string }
@@ -182,6 +250,10 @@ func parseTag(s string, i int) (tag, int) {
 		switch strings.ToLower(clip(name, 16)) {
 		case "href":
 			if t.href == "" {
+				t.href = value
+			}
+		case "action":
+			if t.name == "form" {
 				t.href = value
 			}
 		case "alt", "title", "aria-label":

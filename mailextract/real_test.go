@@ -156,12 +156,14 @@ func TestCostIsLinear(t *testing.T) {
 	for _, unit := range []string{
 		"<head><body>", "<head></p><body>", "<head></head>", "To verify click <a href='https://a.example/x?t=1'>here</a>", "<head><style></style>", "<script><style></style>", `<a '<a ></a>' "`, `<a x="`, "<a href='", "<head>", "<!--", "<style>", "<a ", "<",
 		"code 1234 ", "otp 12-34 ", "verify https://a.example/x?t=1 ", `<a href="https://a.example/x?t=1">sign in</a>`, "&amp;", "sign in ", "4 8 2 9 1 3 x ", "code 12 34 5a ", "https://a.example/ ", "\xff\xc3",
+		"code K7PX92 ", "K7PX92 code: ", "Your code:\nABCDEF\n", "ABCDEF\n", "Your code is ABCD-1234 for x ", "K7PX92\n", "A B C D ", "1|", "验证码", "验证码 A1B2 ", "a-", "Verify\n1234\n",
+		`<form action="https://a.example/x?t=1">`, `<area href="https://a.example/x?t=1">`, "<https://", "<https://a.example/\n", "٤", "<p>4</p>",
 	} {
 		s := strings.Repeat(unit, (4<<20)/len(unit))
 		start := time.Now()
 		Detect(s, s, s)
 		d := time.Since(start)
-		if t.Logf("%-50q %v", unit, d); d > 5*time.Second {
+		if t.Logf("%-50q %v", unit, d); d > 2*time.Second {
 			t.Errorf("%q: %v for 4 MB", unit, d)
 		}
 	}
