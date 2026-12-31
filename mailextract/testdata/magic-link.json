@@ -1,0 +1,155 @@
+[
+ {
+  "name": "login-button",
+  "subject": "Sign in to Acme",
+  "html": "<p>Click the button to sign in.</p><a href=\"https://acme.com/login?token=abc123def456\">Sign in</a>",
+  "text": "",
+  "url": "https://acme.com/login?token=abc123def456",
+  "kind": "login",
+  "label": "Sign in"
+ },
+ {
+  "name": "verify-link",
+  "subject": "Confirm your email",
+  "html": "<a href=\"https://app.io/verify?t=xyz789\">Verify your email</a>",
+  "text": "",
+  "url": "https://app.io/verify?t=xyz789",
+  "kind": "verify",
+  "label": "Verify your email"
+ },
+ {
+  "name": "reset-link",
+  "subject": "Password reset",
+  "html": "<p>We got a request.</p><a href=\"https://site.com/reset-password?k=99aa\">Reset your password</a>",
+  "text": "",
+  "url": "https://site.com/reset-password?k=99aa",
+  "kind": "reset",
+  "label": "Reset your password"
+ },
+ {
+  "name": "multi-link-pick-login",
+  "subject": "Your Acme login",
+  "html": "<a href=\"https://track.r.com/o/1\">View in browser</a><p>Hi</p><a href=\"https://acme.com/magic?token=LONGTOKEN1234567890\">Đăng nhập</a><p>footer</p><a href=\"https://acme.com/unsubscribe?u=1\">Unsubscribe</a>",
+  "text": "",
+  "url": "https://acme.com/magic?token=LONGTOKEN1234567890",
+  "kind": "login",
+  "label": "Đăng nhập"
+ },
+ {
+  "name": "userinfo-trap",
+  "subject": "Sign in",
+  "html": "<a href=\"https://acme.com@evil.com/login?t=1\">Sign in now</a>",
+  "text": "",
+  "url": "https://acme.com@evil.com/login?t=1",
+  "kind": "login",
+  "label": "Sign in now"
+ },
+ {
+  "name": "nested-label",
+  "subject": "",
+  "html": "<a href=\"https://x.com/auth?c=1\"><span>Đăng</span> <b>nhập</b> ngay</a>",
+  "text": "",
+  "url": "https://x.com/auth?c=1",
+  "kind": "login",
+  "label": "Đăng nhập ngay"
+ },
+ {
+  "name": "mailto-only",
+  "subject": "Contact",
+  "html": "<a href=\"mailto:support@x.com\">Contact us</a>",
+  "text": "",
+  "url": "",
+  "kind": "",
+  "label": ""
+ },
+ {
+  "name": "code-only-no-link",
+  "subject": "Your code",
+  "html": "<p>Your verification code is 123456.</p>",
+  "text": "Your verification code is 123456.",
+  "url": "",
+  "kind": "",
+  "label": ""
+ },
+ {
+  "name": "unsubscribe-only",
+  "subject": "Newsletter",
+  "html": "<p>Thanks for reading.</p><a href=\"https://x.com/unsubscribe?u=9\">Unsubscribe</a>",
+  "text": "",
+  "url": "",
+  "kind": "",
+  "label": ""
+ },
+ {
+  "name": "bare-text-verify-url",
+  "subject": "Verify",
+  "html": "",
+  "text": "Open this link to verify: https://acme.com/verify?token=longtoken123 — thanks",
+  "url": "https://acme.com/verify?token=longtoken123",
+  "kind": "verify",
+  "label": ""
+ },
+ {
+  "name": "reject-javascript-scheme",
+  "subject": "Sign in",
+  "html": "<a href=\"javascript:alert(document.cookie)\">Sign in to verify</a>",
+  "text": "",
+  "url": "",
+  "kind": "",
+  "label": ""
+ },
+ {
+  "name": "reject-data-scheme",
+  "subject": "Verify",
+  "html": "<a href=\"data:text/html;base64,PHNjcmlwdD4=\">Verify your account</a>",
+  "text": "",
+  "url": "",
+  "kind": "",
+  "label": ""
+ },
+ {
+  "name": "entity-amp-href",
+  "subject": "Sign in",
+  "html": "<a href=\"https://acme.com/login?lang=en&amp;token=REALTOKEN\">Sign in</a>",
+  "text": "",
+  "url": "https://acme.com/login?lang=en&token=REALTOKEN",
+  "kind": "login",
+  "label": "Sign in"
+ },
+ {
+  "name": "image-button-tracker",
+  "subject": "Sign in to Slack",
+  "html": "<a href=\"https://email.slack.com/ss/c/OPAQUE\"><img alt=\"Sign in\" src=\"x.png\"></a>",
+  "text": "",
+  "url": "https://email.slack.com/ss/c/OPAQUE",
+  "kind": "login",
+  "label": "Sign in"
+ },
+ {
+  "name": "plain-text-context-login",
+  "subject": "Sign in",
+  "html": "",
+  "text": "To sign in, open: https://acme.com/s/OPAQUE123 (expires soon)",
+  "url": "https://acme.com/s/OPAQUE123",
+  "kind": "login",
+  "label": ""
+ },
+ {
+  "name": "esp-list-manage-cta",
+  "subject": "Sign in",
+  "html": "<a href=\"https://acme.us1.list-manage.com/track/click?u=1&amp;id=2&amp;e=TOK\">Sign in</a>",
+  "text": "",
+  "url": "https://acme.us1.list-manage.com/track/click?u=1&id=2&e=TOK",
+  "kind": "login",
+  "label": "Sign in"
+ },
+ {
+  "name": "authorize-oauth-url",
+  "subject": "",
+  "html": "<a href=\"https://accounts.google.com/o/oauth2/authorize?client_id=x\">Continue</a>",
+  "text": "",
+  "url": "https://accounts.google.com/o/oauth2/authorize?client_id=x",
+  "kind": "verify",
+  "label": "Continue"
+ }
+]
