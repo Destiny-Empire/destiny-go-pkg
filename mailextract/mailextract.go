@@ -62,6 +62,16 @@ func Text(htmlBody string) string {
 	return strings.ReplaceAll(text, "\n", " ")
 }
 
+// Lines returns the visible text of a message, one line per paragraph or table cell. Services that
+// store a preview must cut it from this: without line breaks an address runs into the code.
+func Lines(text, htmlBody string) string {
+	if out, _ := parse(text, true); out != "" {
+		return out
+	}
+	out, _ := parse(htmlBody, false)
+	return out
+}
+
 // space matches what a reader sees as white space. RE2's \s is ASCII only.
 const space = `[\t\n\v\f\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
 
