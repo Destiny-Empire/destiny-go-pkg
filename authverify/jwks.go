@@ -32,12 +32,21 @@ const CacheTTL = 15 * time.Minute
 // "revoke window <=30s"; 20s để chừa biên cho độ trễ mạng.
 const RevokeTTL = 20 * time.Second
 
+// AccessIssuer — claim iss của access token. Refresh token ký cùng khoá, cùng claims nhưng
+// iss = "refresh": thiếu bước so này thì refresh token dùng được như access token.
+const AccessIssuer = "identity"
+
+// staleRetry — JWKS hết hạn mà tải lại lỗi: dùng khoá cũ, sau chừng này mới thử lại.
+const staleRetry = 30 * time.Second
+
 var (
 	ErrNoKey       = errors.New("authverify: không tìm thấy key với kid")
 	ErrFetchJWKS   = errors.New("authverify: không fetch được JWKS")
 	ErrInvalidJWKS = errors.New("authverify: JWKS không hợp lệ")
 	// ErrRevoked — token đã bị thu hồi qua /v1/sessions/revoke.
 	ErrRevoked = errors.New("authverify: token đã bị thu hồi")
+	// ErrWrongIssuer — token ký đúng khoá nhưng không phải access token (vd refresh token).
+	ErrWrongIssuer = errors.New("authverify: không phải access token")
 )
 
 // Claims — payload token (giống package auth để dùng chung).
@@ -63,6 +72,7 @@ type Verifier struct {
 	mu        sync.RWMutex
 	keys      map[string]*rsa.PublicKey
 	fetchedAt time.Time
+	retryAt   time.Time // sau một lượt tải lại lỗi: trước mốc này thì dùng khoá cũ
 	ttl       time.Duration
 
 	// ADR-002 §6: danh sách jti đã thu hồi, poll mỗi RevokeTTL.
@@ -97,12 +107,21 @@ func New(jwksURL string) *Verifier {
 // warm đảm bảo có key trong cache, fetch nếu chưa/hết hạn.
 func (v *Verifier) warm(ctx context.Context, force bool) error {
 	v.mu.RLock()
-	fresh := !force && len(v.keys) > 0 && time.Since(v.fetchedAt) < v.ttl
+	have := len(v.keys) > 0
+	usable := !force && have && (time.Since(v.fetchedAt) < v.ttl || time.Now().Before(v.retryAt))
 	v.mu.RUnlock()
-	if fresh {
+	if usable {
 		return nil
 	}
-	return v.fetch(ctx)
+	err := v.fetch(ctx)
+	if err != nil && have && !force {
+		// Identity chết: khoá công khai cũ vẫn kiểm được token còn hạn.
+		v.mu.Lock()
+		v.retryAt = time.Now().Add(staleRetry)
+		v.mu.Unlock()
+		return nil
+	}
+	return err
 }
 
 func (v *Verifier) fetch(ctx context.Context) error {
@@ -198,6 +217,9 @@ func (v *Verifier) Verify(ctx context.Context, tokenStr string) (*Claims, error)
 	if !tok.Valid {
 		return nil, errors.New("authverify: token không hợp lệ")
 	}
+	if c.Issuer != AccessIssuer {
+		return nil, ErrWrongIssuer
+	}
 
 	// ADR-002 §6: kiểm jti đã thu hồi. Poll tối đa mỗi RevokeTTL (20s) nên
 	// revoke có hiệu lực trong <=20s + độ trễ mạng.
@@ -263,8 +285,11 @@ func (v *Verifier) refreshRevoked(ctx context.Context) {
 	}
 	// /v1/* yêu cầu X-Internal-Key — thiếu key thì 401 và danh sách revoke
 	// không bao giờ được nạp (đúng bug đã trúng).
-	if v.internalKey != "" {
-		req.Header.Set("X-Internal-Key", v.internalKey)
+	v.revokeMu.RLock()
+	key := v.internalKey
+	v.revokeMu.RUnlock()
+	if key != "" {
+		req.Header.Set("X-Internal-Key", key)
 	}
 	resp, err := v.http.Do(req)
 	if err != nil {
@@ -317,6 +342,13 @@ func (v *Verifier) IsRevoked(jti string) bool {
 	defer v.revokeMu.RUnlock()
 	_, ok := v.revoked[jti]
 	return ok
+}
+
+// WithoutRevocations tắt vòng tải danh sách thu hồi của Verifier. Dùng khi nơi gọi tự kiểm thu hồi
+// (package auth), để không hỏi Identity hai lần cho cùng một việc. Gọi ngay sau New().
+func (v *Verifier) WithoutRevocations() *Verifier {
+	v.revokeURL = ""
+	return v
 }
 
 // SetInternalKey đặt X-Internal-Key cho các call /v1/* (revocations).
