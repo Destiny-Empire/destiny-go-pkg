@@ -135,6 +135,7 @@ func signRS(t *testing.T, key *rsa.PrivateKey, kid string, ttl time.Duration) st
 		UserID: "u1",
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   "u1",
+			Issuer:    AccessIssuer,
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
 		},

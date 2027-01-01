@@ -72,9 +72,11 @@ type Client struct {
 	http      *http.Client
 	verifier  *authverify.Verifier
 
+	warmMu    sync.Mutex // chỉ một lượt tải danh sách thu hồi tại một thời điểm
 	mu        sync.RWMutex
 	revoked   map[string]time.Time // jti -> thời điểm revoke
-	revSince  time.Time
+	revSince  time.Time // mốc "now" của Identity ở lượt tải thành công gần nhất
+	revNext   time.Time // trước mốc này thì chưa tải lại (kể cả sau lượt lỗi)
 	logger    *log.Logger
 }
 
@@ -84,7 +86,7 @@ func NewClient(baseURL, internalKey string) *Client {
 		baseURL:  baseURL,
 		internal: internalKey,
 		http:     &http.Client{Timeout: 15 * time.Second},
-		verifier: authverify.New(baseURL + "/.well-known/jwks.json"),
+		verifier: authverify.New(baseURL + "/.well-known/jwks.json").WithoutRevocations(),
 		revoked:  make(map[string]time.Time),
 	}
 }
@@ -118,24 +120,42 @@ func (c *Client) Verify(ctx context.Context, tokenStr string) (*Claims, error) {
 // trên auth read path: Identity chết thì token còn hạn vẫn dùng được.
 func (c *Client) warmRevoked(ctx context.Context) {
 	c.mu.RLock()
-	fresh := !c.revSince.IsZero() && time.Since(c.revSince) < RevokeTTL
+	wait, loaded := time.Now().Before(c.revNext), !c.revSince.IsZero()
 	c.mu.RUnlock()
-	if fresh {
+	if wait {
 		return
 	}
+	// Một request tải, các request khác chờ: lượt đầu chưa có danh sách nào để dùng tạm.
+	c.warmMu.Lock()
+	defer c.warmMu.Unlock()
+	c.mu.Lock()
+	if time.Now().Before(c.revNext) {
+		c.mu.Unlock()
+		return
+	}
+	if loaded {
+		c.revNext = time.Now().Add(revokeRetry) // request sau dùng danh sách cũ, không chờ
+	}
+	c.mu.Unlock()
 	// KHÔNG bỏ qua lỗi im lặng: chính chỗ này đã che bug `revoked_at` sai kiểu
 	// suốt nhiều tháng, khiến revoke vô hiệu mà không ai biết.
 	//
 	// Không fail verify (availability > strictness), nhưng PHẢI thấy được.
 	if err := c.RefreshRevocations(ctx); err != nil {
+		c.mu.Lock()
+		c.revNext = time.Now().Add(revokeRetry) // không dội mọi request vào Identity đang lỗi
+		c.mu.Unlock()
 		c.logf("auth: nạp danh sách revoke thất bại (giữ cache cũ): %v", err)
 	}
 }
 
 // logf ghi log qua logger tuỳ chỉnh, mặc định là log chuẩn.
 func (c *Client) logf(format string, args ...any) {
-	if c.logger != nil {
-		c.logger.Printf(format, args...)
+	c.mu.RLock()
+	l := c.logger
+	c.mu.RUnlock()
+	if l != nil {
+		l.Printf(format, args...)
 		return
 	}
 	log.Printf(format, args...)
@@ -263,9 +283,12 @@ func (c *Client) GetUserByTelegram(ctx context.Context, app, telegramID string) 
 
 // RefreshRevocations tải danh sách revoke mới. Gọi định kỳ 30s.
 func (c *Client) RefreshRevocations(ctx context.Context) error {
-	since := c.revSince.Unix()
-	if c.revSince.IsZero() {
-		since = time.Now().Add(-5 * time.Minute).Unix()
+	c.mu.RLock()
+	last := c.revSince
+	c.mu.RUnlock()
+	since := last.Unix()
+	if last.IsZero() {
+		since = time.Now().Add(-firstRevokeWindow).Unix()
 	}
 
 	// BUG ĐÃ SỬA: Identity trả `revoked_at` dạng RFC3339 STRING
@@ -297,6 +320,7 @@ func (c *Client) RefreshRevocations(ctx context.Context) error {
 	if out.Now > 0 {
 		c.revSince = time.Unix(out.Now, 0)
 	}
+	c.revNext = time.Now().Add(RevokeTTL)
 	c.mu.Unlock()
 	return nil
 }
@@ -365,6 +389,13 @@ func (c *Client) doJSONStatus(ctx context.Context, method, path string, body any
 }
 // RevokeTTL — chu kỳ nạp lại danh sách jti đã thu hồi (ADR-002 §6: <=30s).
 const RevokeTTL = 20 * time.Second
+
+// revokeRetry — lượt tải danh sách thu hồi lỗi thì sau chừng này mới thử lại.
+const revokeRetry = 5 * time.Second
+
+// firstRevokeWindow — client vừa khởi động tải lại các lần thu hồi trong khoảng này. Phải dài hơn
+// đời access token (15 phút), nếu không token thu hồi trước lúc khởi động vẫn dùng được.
+const firstRevokeWindow = 20 * time.Minute
 
 // IsRevokedForTest — chỉ dùng cho test.
 func (c *Client) IsRevokedForTest(jti string) bool { return c.isRevoked(jti) }
