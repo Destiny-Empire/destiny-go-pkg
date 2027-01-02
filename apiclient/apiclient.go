@@ -43,6 +43,9 @@ type Account struct {
 	UID         string   `json:"uid"`
 	Username    string   `json:"username"`
 	Permissions []string `json:"permissions"`
+	// RatePerMin — số lượt mỗi phút đặt riêng cho khoá này (0 = không giới hạn); nil = chưa đặt,
+	// service dùng mức mặc định của nó. Allow không đọc trường này.
+	RatePerMin *int `json:"rate_per_min"`
 }
 
 // Can — account có quyền p không.
